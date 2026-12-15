@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3354
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.isco3354licensingcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3354")
+  (:iri-base "https://itonami.cloud/ns/isco-3354-licensing-coordination#")
+
+  (class :isco-3354-licensing-coordination/LicenseApplicationIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-3354-licensing-coordination/DomainGovernedArtifact])
+    (:primary-key :isco-3354-licensing-coordination/entityId)
+    (:required [:isco-3354-licensing-coordination/entityId :isco-3354-licensing-coordination/applicantName :isco-3354-licensing-coordination/applicationType :isco-3354-licensing-coordination/submissionTimestamp :isco-3354-licensing-coordination/routingStatus :isco-3354-licensing-coordination/documentCount])
+    (:invariant "Every ActionType invocation targeting ReviewAppointment or OfficeSupplyOrder must have a matching GovernorApproval with approved=true before")
+    (:meaning "Enforces that no coordination action executes without a corresponding governor approval record."))
+
+  (class :isco-3354-licensing-coordination/CaseRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-3354-licensing-coordination/DomainGovernedArtifact])
+    (:primary-key :isco-3354-licensing-coordination/entityId)
+    (:required [:isco-3354-licensing-coordination/entityId :isco-3354-licensing-coordination/caseNumber :isco-3354-licensing-coordination/status :isco-3354-licensing-coordination/openedAt :isco-3354-licensing-coordination/closedAt :isco-3354-licensing-coordination/coordinationNotes :isco-3354-licensing-coordination/escalationLevel])
+    (:invariant "No ActionType or property in this ontology may encode a licensing decision outcome; the op-allowlist contains no such operation.")
+    (:meaning "Structurally prevents any licensing decision (issue, deny, renew, revoke) from existing in the ontology."))
+
+  (class :isco-3354-licensing-coordination/ReviewAppointment
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-3354-licensing-coordination/DomainGovernedArtifact])
+    (:primary-key :isco-3354-licensing-coordination/entityId)
+    (:required [:isco-3354-licensing-coordination/entityId :isco-3354-licensing-coordination/scheduledDate :isco-3354-licensing-coordination/officeLocation :isco-3354-licensing-coordination/durationMinutes :isco-3354-licensing-coordination/confirmed :isco-3354-licensing-coordination/governorApprovalId])
+    (:invariant "Each AuditLedgerEntry.previousHash must equal the hash of the immediately preceding AuditLedgerEntry.orderedAt timestamp, or be null for the")
+    (:meaning "Ensures the audit ledger forms a tamper-evident chain of entries."))
+
+  (class :isco-3354-licensing-coordination/OfficeSupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-3354-licensing-coordination/DomainGovernedArtifact])
+    (:primary-key :isco-3354-licensing-coordination/entityId)
+    (:required [:isco-3354-licensing-coordination/entityId :isco-3354-licensing-coordination/itemDescription :isco-3354-licensing-coordination/quantity :isco-3354-licensing-coordination/estimatedCost :isco-3354-licensing-coordination/orderedAt :isco-3354-licensing-coordination/fulfilled])
+    (:invariant "A CaseRecord with status=closed must have a non-null closedAt timestamp and must have no open ReviewAppointment or OfficeSupplyOrder linked")
+    (:meaning "Manages the state transitions of a CaseRecord from open through coordination to closed."))
+
+  (class :isco-3354-licensing-coordination/GovernorApproval
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-3354-licensing-coordination/DomainGovernedArtifact])
+    (:primary-key :isco-3354-licensing-coordination/entityId)
+    (:required [:isco-3354-licensing-coordination/entityId :isco-3354-licensing-coordination/actionType :isco-3354-licensing-coordination/approved :isco-3354-licensing-coordination/approvalTimestamp :isco-3354-licensing-coordination/rationale :isco-3354-licensing-coordination/actorId])
+    (:invariant "Every LicenseApplicationIntake with routingStatus=routed-to-office must be linked to exactly one CaseRecord with status=open.")
+    (:meaning "Routes LicenseApplicationIntake records to the appropriate CaseRecord for coordination."))
+
+  (class :isco-3354-licensing-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-3354-licensing-coordination/DomainGovernedArtifact])
+    (:primary-key :isco-3354-licensing-coordination/entityId)
+    (:required [:isco-3354-licensing-coordination/entityId :isco-3354-licensing-coordination/actionDescription :isco-3354-licensing-coordination/occurredAt :isco-3354-licensing-coordination/actorId :isco-3354-licensing-coordination/hash :isco-3354-licensing-coordination/previousHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit trail entry recording a coordination action for regulatory transparency."))
+
+  (relation :isco-3354-licensing-coordination/caseRecordHasIntake
+    (:from :isco-3354-licensing-coordination/CaseRecord)
+    (:to :isco-3354-licensing-coordination/LicenseApplicationIntake)
+    (:foreign-key :isco-3354-licensing-coordination/entityId))
+
+  (relation :isco-3354-licensing-coordination/caseRecordHasAppointment
+    (:from :isco-3354-licensing-coordination/CaseRecord)
+    (:to :isco-3354-licensing-coordination/ReviewAppointment)
+    (:foreign-key :isco-3354-licensing-coordination/entityId))
+
+  (relation :isco-3354-licensing-coordination/caseRecordHasSupplyOrder
+    (:from :isco-3354-licensing-coordination/CaseRecord)
+    (:to :isco-3354-licensing-coordination/OfficeSupplyOrder)
+    (:foreign-key :isco-3354-licensing-coordination/entityId))
+
+  (relation :isco-3354-licensing-coordination/governorApprovalCoversAction
+    (:from :isco-3354-licensing-coordination/GovernorApproval)
+    (:to :isco-3354-licensing-coordination/CaseRecord)
+    (:foreign-key :isco-3354-licensing-coordination/entityId))
+
+  (relation :isco-3354-licensing-coordination/auditEntryReferencesCase
+    (:from :isco-3354-licensing-coordination/AuditLedgerEntry)
+    (:to :isco-3354-licensing-coordination/CaseRecord)
+    (:foreign-key :isco-3354-licensing-coordination/entityId))
+
+  (action :isco-3354-licensing-coordination/register-application-intake
+    (:target :isco-3354-licensing-coordination/LicenseApplicationIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new license application intake record when a submission is received by the coordination robot."))
+
+  (action :isco-3354-licensing-coordination/open-case-record
+    (:target :isco-3354-licensing-coordination/CaseRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new case record linked to an application intake, assigning a case number and setting status to open."))
+
+  (action :isco-3354-licensing-coordination/schedule-review-appointment
+    (:target :isco-3354-licensing-coordination/ReviewAppointment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedules a review appointment for a case, requiring governor approval before the appointment is created."))
+
+  (action :isco-3354-licensing-coordination/place-supply-order
+    (:target :isco-3354-licensing-coordination/OfficeSupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a supply order for office materials needed to support licensing operations under a case."))
+
+  (action :isco-3354-licensing-coordination/record-governor-approval
+    (:target :isco-3354-licensing-coordination/GovernorApproval)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a governor approval or denial decision for a requested coordination action."))
+
+  (action :isco-3354-licensing-coordination/append-audit-entry
+    (:target :isco-3354-licensing-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the audit ledger, chaining to the previous entry via hash."))
+
+)
