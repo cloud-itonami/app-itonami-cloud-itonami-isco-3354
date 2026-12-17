@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CaseRecord } from './CaseRecord.js';
+import type { Isco3354ConceptNode } from './Isco3354ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace LicenseApplicationIntake {
+export namespace Isco3354CrosswalkEdge {
   export type PropertyKeys =
-    | 'applicantName'
-    | 'applicationType'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'documentCount'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'routingStatus'
-    | 'submissionTimestamp'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentCase: $SingleLinkAccessor<CaseRecord>;
+    readonly sourceConcept: $SingleLinkAccessor<Isco3354ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApplicantName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly applicantName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ApplicationType'
+     *   display name: 'ConceptNodeId'
      */
-    readonly applicationType: $PropType['string'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,21 +58,15 @@ export namespace LicenseApplicationIntake {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentCount'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly documentCount: $PropType['integer'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +82,33 @@ export namespace LicenseApplicationIntake {
     /**
      *   property status: active
      *
-     *   display name: 'RoutingStatus'
+     *   display name: 'MappingRelation'
      */
-    readonly routingStatus: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmissionTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly submissionTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace LicenseApplicationIntake {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<LicenseApplicationIntake, LicenseApplicationIntake.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco3354CrosswalkEdge, Isco3354CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LicenseApplicationIntake.Props = keyof LicenseApplicationIntake.Props,
-  > = $Osdk.Instance<LicenseApplicationIntake, OPTIONS, K>;
+    K extends keyof Isco3354CrosswalkEdge.Props = keyof Isco3354CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco3354CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LicenseApplicationIntake.Props = keyof LicenseApplicationIntake.Props,
+    K extends keyof Isco3354CrosswalkEdge.Props = keyof Isco3354CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface LicenseApplicationIntake extends $ObjectTypeDefinition {
+export interface Isco3354CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'LicenseApplicationIntake';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco3354CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: LicenseApplicationIntake.ObjectSet;
-    props: LicenseApplicationIntake.Props;
-    linksType: LicenseApplicationIntake.Links;
-    strictProps: LicenseApplicationIntake.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'LicenseApplicationIntake';
-    description: 'A record of a license-application intake event captured by the coordination robot, tracking submission metadata and routing state.';
-    displayName: 'License Application Intake';
+    objectSet: Isco3354CrosswalkEdge.ObjectSet;
+    props: Isco3354CrosswalkEdge.Props;
+    linksType: Isco3354CrosswalkEdge.Links;
+    strictProps: Isco3354CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco3354CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-3354 concepts to external registries.';
+    displayName: 'ISCO-3354 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,30 @@ export interface LicenseApplicationIntake extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentCase: $ObjectMetadata.Link<CaseRecord, false>;
+      sourceConcept: $ObjectMetadata.Link<Isco3354ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApplicantName'
+       *   display name: 'CanonicalTargetId'
        */
-      applicantName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ApplicationType'
+       *   display name: 'ConceptNodeId'
        */
-      applicationType: $PropertyDef<'string', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,21 +193,15 @@ export interface LicenseApplicationIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentCount'
+       *   display name: 'CrosswalkEdgeId'
        */
-      documentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +217,33 @@ export interface LicenseApplicationIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RoutingStatus'
+       *   display name: 'MappingRelation'
        */
-      routingStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmissionTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      submissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface LicenseApplicationIntake extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.LicenseApplicationIntake';
+    rid: 'ri.Isco3354CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const LicenseApplicationIntake = {
+export const Isco3354CrosswalkEdge = {
   type: 'object',
-  apiName: 'LicenseApplicationIntake',
+  apiName: 'Isco3354CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.LicenseApplicationIntake',
+    rid: 'ri.Isco3354CrosswalkEdge',
   },
-} satisfies LicenseApplicationIntake & { internalDoNotUseMetadata: { rid: string } } as LicenseApplicationIntake;
+} satisfies Isco3354CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco3354CrosswalkEdge;
